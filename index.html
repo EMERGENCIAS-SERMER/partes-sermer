@@ -30,12 +30,13 @@ button{font-family:inherit}.mini{padding:0 12px;border:0;border-radius:8px;backg
 .chips input{position:absolute;opacity:0}.chips span{display:inline-block;padding:7px 11px;border-radius:16px;background:#eef1f7;border:1px solid #c5cde0;font-size:13px}
 .chips input:checked+span{background:var(--az);color:#fff;border-color:var(--az)}
 .sl{display:flex;align-items:center;gap:10px}.sl input{flex:1}.sl output{min-width:44px;font-weight:bold;color:var(--rj)}
+#cuerpo{touch-action:pan-y!important}
 canvas{border:1px solid #98a2bb;border-radius:8px;background:#fff;touch-action:none;width:100%;display:block}
 .tools{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}.tools button{padding:9px 10px;border:0;border-radius:8px;background:#e6eaf4;font-size:13px}.tools button.on{outline:3px solid var(--az)}
 .btn{width:100%;padding:14px;border:0;border-radius:10px;background:var(--rj);color:#fff;font-size:17px;font-weight:bold}
 #tabs{display:none;gap:8px;padding:8px 10px;background:#e3e8f3}#tabs button{flex:1;padding:11px;border:0;border-radius:10px;background:#fff;color:var(--az);font-weight:bold;font-size:14px}#tabs button.on{background:var(--az);color:#fff}
 .it{background:#fff;border-left:4px solid var(--az);border-radius:8px;margin:8px 0;padding:10px;box-shadow:0 1px 3px #0001}.it summary{cursor:pointer;list-style:none}.it summary small{display:block;color:var(--gr);margin-top:2px}
-.kv{font-size:13px;padding:3px 0;border-bottom:1px solid #eef0f6}.kv b{color:var(--az)}.tag{display:inline-block;background:var(--rj);color:#fff;border-radius:10px;padding:1px 8px;font-size:11px;margin-left:6px}
+.kv{font-size:13px;padding:3px 0;border-bottom:1px solid #eef0f6}.kv b{color:var(--az)}.tag2{background:#5b6478}.tag{display:inline-block;background:var(--rj);color:#fff;border-radius:10px;padding:1px 8px;font-size:11px;margin-left:6px}
 .btn:disabled{opacity:.6}
 .rech-tg{background:#fdecee;border:2px solid var(--rj);border-radius:10px;padding:12px;font-size:15px}.btn2{width:100%;padding:13px;border:2px solid var(--rj);background:#fdecee;color:var(--rj);border-radius:10px;font-size:15px;font-weight:bold;margin-top:12px}
 .chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:10px}.chk input{width:auto;margin-top:3px}
@@ -50,9 +51,10 @@ small{color:var(--gr)}#demo{background:#fff3cd;color:#664d03;padding:6px 12px;fo
 <div id="tabs"><button id="t1" class="on" onclick="vista(1)">📝 Nuevo parte</button><button id="t2" onclick="vista(2)">📂 Partes realizados</button></div>
 <nav id="nav" style="display:none"></nav>
 <main id="app" style="display:none">
+ <div id="edBanner" style="display:none;background:#fff3cd;color:#664d03;padding:10px;border-radius:8px;margin-bottom:10px;font-size:14px"><b id="edTxt"></b><br><button type="button" class="mini" style="padding:6px 10px;margin-top:6px" onclick="location.reload()">Cancelar edición</button></div>
  <div id="form"></div>
  <section id="s-cuerpo"><h2>Localización de lesiones</h2>
-  <small>Elige el tipo y toca el muñeco. Cada toque añade una marca.</small>
+  <small>Elige el tipo y toca el muñeco para marcar. Toca una marca para quitarla. Puedes deslizar para bajar la página sin marcar.</small>
   <div class="tools" id="tools"></div><canvas id="cuerpo" width="680" height="740"></canvas>
   <div class="tools"><button onclick="marcas.pop();dibuja()">↩ Deshacer</button><button onclick="marcas=[];dibuja()">🗑 Borrar todas</button></div></section>
  <section id="s-firmas"><h2>Protección de datos y firmas</h2><small id="clausula"></small>
@@ -73,6 +75,9 @@ small{color:var(--gr)}#demo{background:#fff3cd;color:#664d03;padding:6px 12px;fo
   <div class="tools"><button type="button" onclick="limpiaFiltros()">Borrar filtros</button><button type="button" onclick="buscar()">🔍 Buscar</button></div></section>
  <div id="lista"></div>
 </main>
+<div id="modal" style="display:none;position:fixed;inset:0;background:#0008;z-index:50;align-items:center;justify-content:center"><div style="background:#fff;border-radius:12px;padding:18px;max-width:340px;width:90%">
+ <b id="mt">Borrar parte</b><p id="mp" style="font-size:14px"></p><input id="mi" placeholder="Escribe BORRAR" autocomplete="off"><p id="me" class="err" style="font-size:13px"></p>
+ <div class="tools"><button type="button" onclick="cierraModal()">Cancelar</button><button type="button" id="mok" style="background:var(--rj);color:#fff">Borrar definitivamente</button></div></div></div>
 <script>
 const CLAUSULA="Conforme al RGPD (UE 2016/679) y a la LOPDGDD 3/2018, SERMER tratará los datos de salud aquí recogidos para prestar y documentar la asistencia sanitaria. Base jurídica: interés vital y consentimiento. No se cederán a terceros salvo obligación legal o derivación asistencial. Puede ejercer sus derechos de acceso, rectificación, supresión, limitación y oposición dirigiéndose a SERMER.";
 document.getElementById('clausula').textContent=CLAUSULA;
@@ -180,7 +185,16 @@ function figura(x0,lbl,back){const y=10;cx.fillStyle='#f1e4d8';cx.strokeStyle='#
 function dibuja(){cx.clearRect(0,0,680,740);cx.fillStyle='#fff';cx.fillRect(0,0,680,740);figura(170,'FRENTE',0);figura(510,'ESPALDA',1);
  marcas.forEach(m=>{cx.fillStyle=TIPOS[m.t][2];cx.beginPath();cx.arc(m.x,m.y,14,0,7);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke();
   cx.fillStyle='#fff';cx.font='bold 15px Arial';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(TIPOS[m.t][0],m.x,m.y+1);cx.textBaseline='alphabetic'})}
-cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();marcas.push({t:tipo,x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height});dibuja()});dibuja();
+// Solo marca con un toque corto y quieto; si deslizas el dedo para bajar la página, no marca nada.
+let pd=null;
+cv.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,t:Date.now(),m:false}});
+cv.addEventListener('pointermove',e=>{if(pd&&Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>8)pd.m=true});
+cv.addEventListener('pointercancel',()=>{pd=null});
+cv.addEventListener('pointerup',e=>{if(!pd)return;const ok=!pd.m&&Date.now()-pd.t<600;pd=null;if(!ok)return;
+ const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height;
+ const i=marcas.findIndex(m=>Math.hypot(m.x-x,m.y-y)<20);
+ if(i>=0)marcas.splice(i,1);else marcas.push({t:tipo,x:x,y:y});dibuja()});
+dibuja();
 
 // ===== FIRMAS =====
 function firma(id){const c=document.getElementById(id),g=c.getContext('2d');let d=false;g.lineWidth=3;g.lineCap='round';
@@ -239,10 +253,37 @@ async function buscar(){const L=document.getElementById('lista'),a=anio.value,m=
  const c=document.createElement('p');c.style.cssText='font-size:13px;color:var(--gr);margin:4px 2px';c.textContent=docs.length+(docs.length==1?' parte encontrado':' partes encontrados');L.appendChild(c);
  docs.forEach(x=>{const it=document.createElement('details');it.className='it';const s=document.createElement('summary'),b=document.createElement('b'),sm=document.createElement('small');
   b.textContent=x.nombre||'Sin nombre';if(x.rechazo){const g=document.createElement('span');g.className='tag';g.textContent='Rechazo';b.appendChild(g)}
+  if(x.ediciones){const g=document.createElement('span');g.className='tag tag2';g.textContent='Modificado';b.appendChild(g)}
   const f=(x.fecha||'').split('-').reverse().join('/');sm.textContent=f+' · '+(gv(x,'Lugar del suceso')||'—')+' · '+x.num+(gv(x,'Recurso / indicativo')?' · '+gv(x,'Recurso / indicativo'):'');s.appendChild(b);s.appendChild(sm);it.appendChild(s);
   (x.campos||[]).forEach(k=>{const r=document.createElement('div');r.className='kv';const l=document.createElement('b');l.textContent=k.e+': ';r.appendChild(l);r.appendChild(document.createTextNode(k.v));it.appendChild(r)});
-  const p=document.createElement('p'),bt=document.createElement('button');bt.type='button';bt.className='mini';bt.style.padding='10px 14px';bt.textContent='⬇ Descargar PDF';bt.onclick=()=>descarga(x.num,bt);p.appendChild(bt);it.appendChild(p);
+  const p=document.createElement('p');p.style.cssText='display:flex;flex-wrap:wrap;gap:6px';
+  [['⬇ Descargar PDF',bt=>descarga(x.num,bt)],['✏️ Editar',()=>editar(x)],['🗑 Borrar',()=>borrar(x)]].forEach(([t,f])=>{const bt=document.createElement('button');bt.type='button';bt.className='mini';bt.style.padding='10px 14px';bt.textContent=t;bt.onclick=()=>f(bt);p.appendChild(bt)});it.appendChild(p);
   L.appendChild(it)})}
+let editando=null;
+const txtBtn=()=>editando?'Guardar cambios y regenerar PDF':'Generar parte en PDF';
+function pintaFirma(id,url){limpia(id);if(!url)return;const c=document.getElementById(id),g=c.getContext('2d'),im=new Image();im.onload=()=>{g.drawImage(im,0,0,c.width,c.height);c.dataset.v=1};im.src=url}
+async function editar(x){let f={};
+ if(DEMO)f=x;else{try{const d=await db.collection('firmas').doc(x.num).get();if(d.exists)f=d.data()}catch(e){}}
+ editando=x;vista(1);const m={};(x.campos||[]).forEach(c=>m[c.s+'|'+c.e]=c.v);
+ document.querySelectorAll('.campo').forEach(i=>{const v=m[i.dataset.sec+'|'+i.dataset.et]||'';
+  if(i.classList.contains('chips')){const s=v.split(', ');i.querySelectorAll('input').forEach(c=>c.checked=s.includes(c.value))}
+  else if(i.dataset.tp=='dolor'){const r=i.firstChild;if(v){r.value=parseInt(v);r.dataset.t=1;i.lastChild.textContent=v}else{r.value=0;delete r.dataset.t;i.lastChild.textContent='—'}}
+  else i.value=v});
+ marcas=(x.marcas||[]).map(a=>Object.assign({},a));dibuja();rechOn.checked=!!x.rechazo;rechOn.onchange();
+ pintaFirma('fSan',f.firmaSan);pintaFirma('fPac',f.firmaPac);pintaFirma('fRech',f.firmaRech);pintaFirma('fTest',f.firmaTest);
+ document.getElementById('acepta').checked=!!f.firmaPac;document.getElementById('res').textContent='';
+ document.getElementById('edTxt').textContent='✏️ Editando el parte '+x.num+(f.firmaPac?'':' · Las firmas de este parte no se guardaron: hay que volver a firmar.');
+ document.getElementById('edBanner').style.display='block';document.getElementById('env').textContent=txtBtn();scrollTo(0,0)}
+function cierraModal(){document.getElementById('modal').style.display='none'}
+function borrar(x){const M=document.getElementById('modal');document.getElementById('mp').textContent='Vas a borrar el parte '+x.num+(x.nombre?' de '+x.nombre:'')+'. El PDF pasa a la papelera de Drive (se puede recuperar durante 30 días) y en la hoja de registro queda constancia. Escribe BORRAR para confirmar.';
+ const mi=document.getElementById('mi'),me=document.getElementById('me'),ok=document.getElementById('mok');mi.value='';me.textContent='';M.style.display='flex';
+ ok.onclick=async()=>{if(mi.value.trim().toUpperCase()!=='BORRAR'){me.textContent='Escribe la palabra BORRAR para confirmar';return}
+  ok.disabled=true;
+  try{if(DEMO){const i=DEMO_DATA.findIndex(d=>d.num==x.num);if(i>=0)DEMO_DATA.splice(i,1)}
+   else{await api('borrar',{num:x.num});await db.collection('partes').doc(x.num).delete();try{await db.collection('firmas').doc(x.num).delete()}catch(e){}}
+   cierraModal();buscar()}
+  catch(e){me.textContent='No se pudo borrar: '+e.message}
+  ok.disabled=false}}
 async function enviar(){
  const falta=['Lugar del suceso','Sanitario/s que atienden','Refiere (motivo de consulta)','Nombre y apellidos'].filter(e=>!q(e).value.trim());
  if(falta.length)return alert('Faltan campos obligatorios:\n- '+falta.join('\n- '));
@@ -250,17 +291,21 @@ async function enviar(){
  if(!document.getElementById('acepta').checked)return alert('Falta la aceptación de protección de datos');
  if(!document.getElementById('fSan').dataset.v||!document.getElementById('fPac').dataset.v)return alert('Faltan las firmas');
  const campos=[...document.querySelectorAll('.campo')].map(i=>[i.dataset.sec,i.dataset.et,valor(i)]).filter(c=>rech||!c[0].startsWith('Rechazo'));
+ const fS=fondoBlanco('fSan'),fP=fondoBlanco('fPac'),fR=rech?fondoBlanco('fRech'):'',fT=rech?fondoBlanco('fTest'):'';
  const b=document.getElementById('env');b.disabled=true;b.textContent='Generando PDF…';
- try{const r=await api('guardar',{datos:{campos:campos,cuerpo:cv.toDataURL('image/png'),firmaSan:fondoBlanco('fSan'),firmaPac:fondoBlanco('fPac'),clausula:CLAUSULA,rechazo:rech?{texto:DECL,firmaPac:fondoBlanco('fRech'),firmaTestigo:fondoBlanco('fTest')}:null,email:document.getElementById('email').value}});
-  let aviso='';
-  const fecha=q('Fecha del suceso').value||new Date().toISOString().slice(0,10),cv_=n=>(campos.find(c=>c[1]==n)||[])[2]||'';
-  const reg={num:DEMO?'SERMER-2026-'+String(DEMO_DATA.length+1).padStart(4,'0'):r.num,fecha:fecha,anio:+fecha.slice(0,4),mes:+fecha.slice(5,7),nombre:cv_('Nombre y apellidos'),dni:cv_('DNI / documento'),
-   campos:campos.filter(c=>c[2]).map(c=>({s:c[0],e:c[1],v:c[2]})),marcas:marcas,pdf:r.url==='#'?'':r.url,rechazo:!!rech,creadoPor:DEMO?'demo':auth.currentUser.email};
-  if(DEMO)DEMO_DATA.unshift(reg);
-  else{try{reg.creado=firebase.firestore.FieldValue.serverTimestamp();await db.collection('partes').doc(reg.num).set(reg)}
+ try{const r=await api('guardar',{datos:{num:editando?editando.num:'',campos:campos,cuerpo:cv.toDataURL('image/png'),firmaSan:fS,firmaPac:fP,clausula:CLAUSULA,rechazo:rech?{texto:DECL,firmaPac:fR,firmaTestigo:fT}:null,email:document.getElementById('email').value}});
+  let aviso='';const fecha=q('Fecha del suceso').value||new Date().toISOString().slice(0,10),cv_=n=>(campos.find(c=>c[1]==n)||[])[2]||'';
+  const num=DEMO?(editando?editando.num:'SERMER-2026-'+String(DEMO_DATA.length+1).padStart(4,'0')):r.num;
+  const reg={num:num,fecha:fecha,anio:+fecha.slice(0,4),mes:+fecha.slice(5,7),nombre:cv_('Nombre y apellidos'),dni:cv_('DNI / documento'),
+   campos:campos.filter(c=>c[2]).map(c=>({s:c[0],e:c[1],v:c[2]})),marcas:marcas,rechazo:rech,creadoPor:DEMO?'demo':((editando&&editando.creadoPor)||auth.currentUser.email)};
+  if(editando){reg.ediciones=(editando.ediciones||0)+1;if(editando.creado)reg.creado=editando.creado}
+  if(DEMO){Object.assign(reg,{firmaSan:fS,firmaPac:fP,firmaRech:fR,firmaTest:fT});const i=DEMO_DATA.findIndex(d=>d.num==num);if(i>=0)DEMO_DATA[i]=reg;else DEMO_DATA.unshift(reg)}
+  else{try{const ts=firebase.firestore.FieldValue.serverTimestamp();if(editando)reg.modificado=ts;else reg.creado=ts;
+    await db.collection('partes').doc(num).set(reg);await db.collection('firmas').doc(num).set({firmaSan:fS,firmaPac:fP,firmaRech:fR,firmaTest:fT})}
    catch(e2){aviso=' (PDF guardado, pero no se pudo registrar en Firebase)'}}
-  document.getElementById('res').innerHTML='✅ Parte '+reg.num+' guardado.'+aviso+' <button type="button" class="mini" style="padding:8px 12px" onclick="descarga(\''+reg.num+'\',this)">⬇ Descargar PDF</button> <a href="" onclick="location.reload();return false">Nuevo parte</a>'}
+  document.getElementById('res').innerHTML='✅ Parte '+num+(editando?' modificado.':' guardado.')+aviso+' <button type="button" class="mini" style="padding:8px 12px" onclick="descarga(\''+num+'\',this)">⬇ Descargar PDF</button> <a href="" onclick="location.reload();return false">Nuevo parte</a>';
+  editando=null;document.getElementById('edBanner').style.display='none'}
  catch(e){alert(e.message)}
- b.disabled=false;b.textContent='Generar parte en PDF'}
+ b.disabled=false;b.textContent=txtBtn()}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
