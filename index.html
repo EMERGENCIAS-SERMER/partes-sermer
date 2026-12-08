@@ -36,7 +36,10 @@ canvas{border:1px solid #98a2bb;border-radius:8px;background:#fff;touch-action:n
 .btn{width:100%;padding:14px;border:0;border-radius:10px;background:var(--rj);color:#fff;font-size:17px;font-weight:bold}
 #tabs{display:none;gap:8px;padding:8px 10px;background:#e3e8f3}#tabs button{flex:1;padding:11px;border:0;border-radius:10px;background:#fff;color:var(--az);font-weight:bold;font-size:14px}#tabs button.on{background:var(--az);color:#fff}
 .it{background:#fff;border-left:4px solid var(--az);border-radius:8px;margin:8px 0;padding:10px;box-shadow:0 1px 3px #0001}.it summary{cursor:pointer;list-style:none}.it summary small{display:block;color:var(--gr);margin-top:2px}
-.kv{font-size:13px;padding:3px 0;border-bottom:1px solid #eef0f6}.kv b{color:var(--az)}.tag2{background:#5b6478}.tag{display:inline-block;background:var(--rj);color:#fff;border-radius:10px;padding:1px 8px;font-size:11px;margin-left:6px}
+.kv{font-size:13px;padding:3px 0;border-bottom:1px solid #eef0f6}.kv b{color:var(--az)}.pup{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.pt{display:flex;flex-direction:column;justify-content:flex-start;background:#fff;border:2px solid #c5cde0;border-radius:10px;padding:6px;text-align:center;font-family:inherit}
+.pt canvas{width:100%;height:auto;border-radius:6px;display:block}.pt b{display:block;font-size:13px;color:var(--az);margin-top:4px}.pt small{display:block;font-size:11px;color:var(--gr)}
+.pt.on{border-color:var(--az);background:#e8eeff;box-shadow:0 0 0 2px var(--az)}
+.tag2{background:#5b6478}.tag{display:inline-block;background:var(--rj);color:#fff;border-radius:10px;padding:1px 8px;font-size:11px;margin-left:6px}
 .btn:disabled{opacity:.6}
 .rech-tg{background:#fdecee;border:2px solid var(--rj);border-radius:10px;padding:12px;font-size:15px}.btn2{width:100%;padding:13px;border:2px solid var(--rj);background:#fdecee;color:var(--rj);border-radius:10px;font-size:15px;font-weight:bold;margin-top:12px}
 .chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:10px}.chk input{width:auto;margin-top:3px}
@@ -99,7 +102,7 @@ const S=[
 ['Valoración inicial',[['Nivel de consciencia (AVPU)','select',['Alerta','Responde a voz','Responde a dolor','No responde'],'h'],['Glasgow (3-15)','number',,'h'],
  ['Vía aérea','select',['Permeable','Obstruida parcial','Obstruida'],'h'],['Respiración','select',['Normal','Rápida / superficial','Lenta','Ausente'],'h'],
  ['Circulación / pulso','select',['Normal','Débil','Irregular','Ausente'],'h'],['Piel','select',['Normal','Pálida','Sudorosa','Cianótica','Enrojecida','Fría','Caliente'],'h'],
- ['Pupilas','select',['Isocóricas normales','Midriasis','Miosis','Anisocoria'],'h'],['Dolor (EVA 0-10)','dolor',,'h'],
+ ['Dolor (EVA 0-10)','dolor'],['Pupilas','pupilas'],
  ['Antecedentes / patologías','area'],['Alergias','text'],['Medicación habitual','area'],['Última ingesta','text']]],
 ['Constantes vitales',CONST],
 ['Actuaciones realizadas',[['Actuaciones','chips',['Valoración inicial','Control de constantes','Inmovilización cervical','Inmovilización de miembro','Vendaje','Cura de herida','Control de hemorragia','Frío local','Calor local','Oxigenoterapia','Aspiración','Posición lateral de seguridad','RCP básica','Desfibrilador (DEA)','Manta térmica','Hidratación oral','Glucosa oral','Retirada de la zona de riesgo','Contención psicológica']],
@@ -112,6 +115,12 @@ const S=[
  ['Motivo declarado','area'],['Medidas rechazadas / recomendadas','area'],['Riesgos informados al paciente','area'],
  ['Informado de que puede llamar al 112','select',['Sí','No'],'h'],['Testigo (nombre y documento)','text',,'h']]]
 ];
+const PUP=[['Isocóricas normales','Redondas, 2-4 mm',9,9],['Miosis','Puntiformes, <2 mm',3.5,3.5],['Midriasis','Dilatadas, más de 5 mm',20,20],['Anisocoria','Tamaño desigual',8,19],['Arreactivas','Fijas, no responden a la luz',14,14]];
+function pintaOjos(g,l,r,W,H){g.fillStyle='#f4f6fb';g.fillRect(0,0,W,H);
+ [[W*0.27,l],[W*0.73,r]].forEach(([x,pr])=>{const y=H/2;g.save();g.beginPath();g.ellipse(x,y,48,34,0,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=2;g.strokeStyle='#0b1f4d';g.stroke();g.clip();
+  g.beginPath();g.arc(x,y,28,0,7);g.fillStyle='#7b5e3b';g.fill();g.lineWidth=2;g.strokeStyle='#4d3a22';g.stroke();
+  g.beginPath();g.arc(x,y,pr,0,7);g.fillStyle='#000';g.fill();g.beginPath();g.arc(x-6,y-6,3,0,7);g.fillStyle='#fff';g.fill();g.restore()})}
+function pupImg(){const t=document.querySelector('.pup .pt.on');if(!t)return '';const p=PUP.find(x=>x[0]==t.dataset.n),c=document.createElement('canvas');c.width=240;c.height=110;pintaOjos(c.getContext('2d'),p[2],p[3],240,110);return c.toDataURL('image/png')}
 const f=document.getElementById('form'),nav=document.getElementById('nav');
 const ahora=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return z(d.getHours())+':'+z(d.getMinutes())};
 S.forEach(([t,cs],k)=>{
@@ -123,6 +132,10 @@ S.forEach(([t,cs],k)=>{
   if(tp=='area'){i=document.createElement('textarea');i.rows=(e=='Medicación habitual'?6:3)}
   else if(tp=='select'){i=document.createElement('select');i.innerHTML='<option value="">—</option>'+op.map(o=>'<option>'+o+'</option>').join('')}
   else if(tp=='chips'){i=document.createElement('div');i.className='chips';op.forEach(o=>{const l=document.createElement('label');l.innerHTML='<input type="checkbox"><span></span>';l.lastChild.textContent=o;l.firstChild.value=o;i.appendChild(l)})}
+  else if(tp=='pupilas'){i=document.createElement('div');i.className='pup';
+   PUP.forEach(([n,sub,l,r])=>{const t=document.createElement('button');t.type='button';t.className='pt';t.dataset.n=n;const c=document.createElement('canvas');c.width=240;c.height=110;pintaOjos(c.getContext('2d'),l,r,240,110);
+    const a=document.createElement('b');a.textContent=n;const s=document.createElement('small');s.textContent=sub;t.appendChild(c);t.appendChild(a);t.appendChild(s);
+    t.onclick=()=>{const on=t.classList.contains('on');i.querySelectorAll('.pt').forEach(x=>x.classList.remove('on'));if(!on)t.classList.add('on')};i.appendChild(t)})}
   else if(tp=='dolor'){i=document.createElement('div');i.className='sl';i.innerHTML='<input type="range" min="0" max="10" value="0"><output>—</output>';
    const r=i.firstChild,o=i.lastChild;r.oninput=()=>{r.dataset.t=1;o.textContent=r.value+'/10'}}
   else{i=document.createElement('input');i.type=(tp=='gps')?'text':tp}
@@ -150,7 +163,8 @@ q('Resultado').addEventListener('change',e=>{const v=e.target.value;if(/^Rechazo
  activaRechazo(/asistencia y traslado/.test(v)?'Todo lo anterior':/^Negativa/.test(v)?'Traslado a centro sanitario':'Asistencia sanitaria')}});
 q('Fecha de nacimiento').onchange=e=>{const n=new Date(e.target.value);if(!isNaN(n)){let a=hoy.getFullYear()-n.getFullYear();if(hoy<new Date(hoy.getFullYear(),n.getMonth(),n.getDate()))a--;q('Edad').value=a}};
 
-function valor(i){if(i.classList.contains('chips'))return[...i.querySelectorAll('input:checked')].map(x=>x.value).join(', ');
+function valor(i){if(i.classList.contains('pup')){const s=i.querySelector('.pt.on');return s?s.dataset.n:''}
+ if(i.classList.contains('chips'))return[...i.querySelectorAll('input:checked')].map(x=>x.value).join(', ');
  if(i.dataset.tp=='dolor')return i.firstChild.dataset.t?i.firstChild.value+'/10':'';return i.value}
 
 // ===== MUÑECO =====
@@ -267,6 +281,7 @@ async function editar(x){let f={};
  editando=x;vista(1);const m={};(x.campos||[]).forEach(c=>m[c.s+'|'+c.e]=c.v);
  document.querySelectorAll('.campo').forEach(i=>{const v=m[i.dataset.sec+'|'+i.dataset.et]||'';
   if(i.classList.contains('chips')){const s=v.split(', ');i.querySelectorAll('input').forEach(c=>c.checked=s.includes(c.value))}
+  else if(i.classList.contains('pup')){i.querySelectorAll('.pt').forEach(t=>t.classList.toggle('on',t.dataset.n==v))}
   else if(i.dataset.tp=='dolor'){const r=i.firstChild;if(v){r.value=parseInt(v);r.dataset.t=1;i.lastChild.textContent=v}else{r.value=0;delete r.dataset.t;i.lastChild.textContent='—'}}
   else i.value=v});
  marcas=(x.marcas||[]).map(a=>Object.assign({},a));dibuja();rechOn.checked=!!x.rechazo;rechOn.onchange();
@@ -293,7 +308,7 @@ async function enviar(){
  const campos=[...document.querySelectorAll('.campo')].map(i=>[i.dataset.sec,i.dataset.et,valor(i)]).filter(c=>rech||!c[0].startsWith('Rechazo'));
  const fS=fondoBlanco('fSan'),fP=fondoBlanco('fPac'),fR=rech?fondoBlanco('fRech'):'',fT=rech?fondoBlanco('fTest'):'';
  const b=document.getElementById('env');b.disabled=true;b.textContent='Generando PDF…';
- try{const r=await api('guardar',{datos:{num:editando?editando.num:'',campos:campos,cuerpo:cv.toDataURL('image/png'),firmaSan:fS,firmaPac:fP,clausula:CLAUSULA,rechazo:rech?{texto:DECL,firmaPac:fR,firmaTestigo:fT}:null,email:document.getElementById('email').value}});
+ try{const r=await api('guardar',{datos:{num:editando?editando.num:'',campos:campos,cuerpo:cv.toDataURL('image/png'),pupilaImg:pupImg(),firmaSan:fS,firmaPac:fP,clausula:CLAUSULA,rechazo:rech?{texto:DECL,firmaPac:fR,firmaTestigo:fT}:null,email:document.getElementById('email').value}});
   let aviso='';const fecha=q('Fecha del suceso').value||new Date().toISOString().slice(0,10),cv_=n=>(campos.find(c=>c[1]==n)||[])[2]||'';
   const num=DEMO?(editando?editando.num:'SERMER-2026-'+String(DEMO_DATA.length+1).padStart(4,'0')):r.num;
   const reg={num:num,fecha:fecha,anio:+fecha.slice(0,4),mes:+fecha.slice(5,7),nombre:cv_('Nombre y apellidos'),dni:cv_('DNI / documento'),
