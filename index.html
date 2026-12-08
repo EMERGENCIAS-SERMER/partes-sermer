@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SERMER · Parte sanitario</title><meta name="theme-color" content="#0b1f4d">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.ico">
@@ -10,8 +11,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script><script src="config.js"></script>
 <style>
-:root{--az:#0b1f4d;--rj:#c0121f;--gr:#5b6478}
-*{box-sizing:border-box}body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef1f7;color:#111}
+:root{color-scheme:light;--az:#0b1f4d;--rj:#c0121f;--gr:#000}
+*{box-sizing:border-box}body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef1f7;color:#000}
+::placeholder{color:#555}
 header{position:sticky;top:0;z-index:5;background:var(--az);color:#fff;border-bottom:4px solid var(--rj);padding:8px 12px;display:flex;gap:10px;align-items:center}
 header b{font-size:15px;letter-spacing:.3px}header div{color:#ffb3b8;font-weight:bold;font-size:13px}header .n{margin-left:auto;font-size:11px;text-align:right;color:#cfd8f0}
 nav{position:sticky;top:66px;z-index:4;background:#e3e8f3;display:flex;gap:6px;overflow-x:auto;padding:7px 10px}
@@ -20,9 +22,10 @@ main{padding:10px;max-width:680px;margin:auto}
 section{background:#fff;border-radius:10px;padding:12px;margin-bottom:12px;border-left:5px solid var(--rj);box-shadow:0 1px 3px #0001;scroll-margin-top:120px}
 h2{margin:0 0 6px;font-size:15px;color:var(--az)}
 .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px}.g>div{min-width:0}.full{grid-column:1/-1}
-label.l{display:block;font-size:12px;color:var(--gr);margin-top:8px;margin-bottom:2px}
+label.l{display:block;font-size:13px;font-weight:600;color:#000;margin-top:8px;margin-bottom:2px}
 input:not([type=checkbox]):not([type=range]),select,textarea{width:100%;height:auto;padding:10px;font-size:15px;border:1px solid #b9c1d4;border-radius:8px;background:#fbfcff;font-family:inherit}
 input:not([type=checkbox]):not([type=range]),select{height:46px;min-width:0;max-width:100%}input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;text-align:left;line-height:26px}input::-webkit-date-and-time-value{text-align:left;min-height:1.2em}.row input{flex:1;width:auto}
+input,select,textarea{color:#000}select option{color:#000;background:#fff}
 input:focus,select:focus,textarea:focus{outline:2px solid #6c8cff;border-color:#6c8cff}
 .row{display:flex;gap:6px}.row button{white-space:nowrap}
 button{font-family:inherit}.mini{padding:0 12px;border:0;border-radius:8px;background:#dde3f0;color:var(--az);font-size:13px}
