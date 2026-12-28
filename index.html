@@ -42,6 +42,7 @@ canvas{border:1px solid #98a2bb;border-radius:8px;background:#fff;touch-action:n
 .kv{font-size:13px;padding:3px 0;border-bottom:1px solid #eef0f6}.kv b{color:var(--az)}.pup{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.pt{display:flex;flex-direction:column;justify-content:flex-start;background:#fff;border:2px solid #c5cde0;border-radius:10px;padding:6px;text-align:center;font-family:inherit}
 .pt canvas{width:100%;height:auto;border-radius:6px;display:block}.pt b{display:block;font-size:13px;color:var(--az);margin-top:4px}.pt small{display:block;font-size:11px;color:var(--gr)}
 .pt.on{border-color:var(--az);background:#e8eeff;box-shadow:0 0 0 2px var(--az)}
+#decl{white-space:pre-line;display:block;font-size:12px;color:#000;line-height:1.45;margin-top:8px}
 .tag2{background:#5b6478}.tag{display:inline-block;background:var(--rj);color:#fff;border-radius:10px;padding:1px 8px;font-size:11px;margin-left:6px}
 .btn:disabled{opacity:.6}
 .rech-tg{background:#fdecee;border:2px solid var(--rj);border-radius:10px;padding:12px;font-size:15px}.btn2{width:100%;padding:13px;border:2px solid var(--rj);background:#fdecee;color:var(--rj);border-radius:10px;font-size:15px;font-weight:bold;margin-top:12px}
@@ -114,6 +115,7 @@ const S=[
  ['Destino de derivación','text'],['Medio de traslado','select',['Ambulancia SVB','Ambulancia SVA','Medios propios SERMER','Familiar / particular','Otro'],'h'],['Hora de transferencia asistencial','time',,'h'],
  ['Servicio / profesional receptor','text'],['Observaciones','area']]],
 ['Rechazo de asistencia / negativa a traslado',[['Se rechaza','chips',['Asistencia sanitaria','Traslado a centro sanitario','Pruebas / medidas concretas','Todo lo anterior']],
+ ['Constancia de lo realizado','chips',['Se informó de su estado y de los riesgos','Se ofreció asistencia sanitaria','Se ofreció traslado a un centro sanitario','Se ofreció llamar al 112','Comprende la información y mantiene su decisión','Se le indicó que puede cambiar de opinión y pedir ayuda','Hay testigo presente']],
  ['Quién rechaza','select',['El propio paciente','Representante legal','Familiar / acompañante'],'h'],['Capacidad del paciente','select',['Consciente y orientado','Consciente, no orientado','Bajo efectos de alcohol / drogas','Menor de edad','Otra'],'h'],
  ['Motivo declarado','area'],['Medidas rechazadas / recomendadas','area'],['Riesgos informados al paciente','area'],
  ['Informado de que puede llamar al 112','select',['Sí','No'],'h'],['Testigo (nombre y documento)','text',,'h']]]
@@ -148,7 +150,7 @@ S.forEach(([t,cs],k)=>{
   else d.appendChild(i);
   g.appendChild(d)});
  f.appendChild(s)});
-const DECL="El paciente o su representante declara haber sido informado, de forma comprensible, de su estado, de la necesidad de asistencia sanitaria y/o traslado y de los riesgos de rechazarlos (empeoramiento, secuelas o fallecimiento), y rechaza voluntariamente lo indicado, asumiendo las consecuencias de su decisión.";
+const DECL="DECLARACIÓN DE RECHAZO DE ASISTENCIA SANITARIA Y/O TRASLADO\n\nEl paciente, o su representante legal, abajo firmante, declara que:\n\n1. Ha sido informado, de forma comprensible, de su estado de salud, de la asistencia y/o el traslado a un centro sanitario que se le proponen y de las posibles consecuencias de rechazarlos, entre ellas el empeoramiento de su estado, secuelas permanentes e incluso la muerte.\n\n2. Conforme al artículo 2.4 de la Ley 41/2002, de 14 de noviembre, básica reguladora de la autonomía del paciente y de derechos y obligaciones en materia de información y documentación clínica, todo paciente tiene derecho a negarse al tratamiento, excepto en los casos determinados en la ley, y su negativa debe constar por escrito. Este documento deja constancia de esa negativa.\n\n3. Se encuentra en condiciones de entender esta información y de decidir libremente, sin presiones.\n\n4. Rechaza voluntariamente la asistencia y/o el traslado indicados y asume las consecuencias de su decisión.\n\n5. Se le ha informado de que puede cambiar de opinión en cualquier momento y solicitar de nuevo asistencia, llamando al 112.\n\n6. Entiende que, si su estado supusiera un riesgo inmediato grave para su integridad física o psíquica y no fuera posible obtener su autorización, el personal podrá avisar a los servicios de emergencia y actuar conforme a lo previsto en el artículo 9.2 de la citada ley.\n\n7. Si firma un representante legal (paciente menor de edad o sin capacidad para decidir), lo hace en nombre del paciente y declara serlo. Conforme al artículo 9 de la citada ley, las decisiones de los representantes deben atender al mayor beneficio para la vida o la salud del paciente, y las contrarias a ese interés deben ponerse en conocimiento de la autoridad judicial.\n\nEl testigo firmante declara haber presenciado la información dada y la negativa del paciente o de su representante.";
 const RS=document.getElementById('s'+(S.length-1)),RG=RS.querySelector('.g');RG.style.display='none';
 const tg=document.createElement('label');tg.className='chk rech-tg';tg.innerHTML='<input type="checkbox" id="rechOn"><span><b>Activar:</b> el paciente rechaza la asistencia y/o el traslado</span>';RS.insertBefore(tg,RG);
 const ex=document.createElement('div');ex.id='rechEx';ex.style.display='none';
@@ -305,7 +307,13 @@ function borrar(x){const M=document.getElementById('modal');document.getElementB
 async function enviar(){
  const falta=['Lugar del suceso','Sanitario/s que atienden','Refiere (motivo de consulta)','Nombre y apellidos'].filter(e=>!q(e).value.trim());
  if(falta.length)return alert('Faltan campos obligatorios:\n- '+falta.join('\n- '));
- const rech=rechOn.checked;if(rech&&!document.getElementById('fRech').dataset.v)return alert('Falta la firma del paciente en el rechazo de asistencia');
+ const rech=rechOn.checked;
+ if(rech){const cons=valor(document.querySelector('[data-et="Constancia de lo realizado"]')),cap=q('Capacidad del paciente').value,qui=q('Quién rechaza').value;
+  if(!cons.includes('Se informó de su estado y de los riesgos')||!(cons.includes('Se ofreció asistencia sanitaria')||cons.includes('Se ofreció traslado a un centro sanitario')))return alert('En el rechazo hay que marcar en «Constancia de lo realizado», como mínimo, que se informó del estado y de los riesgos y que se ofreció asistencia o traslado.');
+  if(!cap||!qui)return alert('En el rechazo hay que indicar quién rechaza y la capacidad del paciente.');
+  if(cap=='Menor de edad'&&qui=='El propio paciente')return alert('Si el paciente es menor de edad, el rechazo debe firmarlo su representante legal. Si hay riesgo para su salud, avisa al 112.');
+  if(cap!='Consciente y orientado')alert('Atención: la capacidad del paciente para decidir es dudosa. No des por válido el rechazo sin más y, si hay riesgo, avisa al 112.');
+  if(!document.getElementById('fRech').dataset.v)return alert('Falta la firma del paciente en el rechazo de asistencia')}
  if(!document.getElementById('acepta').checked)return alert('Falta la aceptación de protección de datos');
  if(!document.getElementById('fSan').dataset.v||!document.getElementById('fPac').dataset.v)return alert('Faltan las firmas');
  const campos=[...document.querySelectorAll('.campo')].map(i=>[i.dataset.sec,i.dataset.et,valor(i)]).filter(c=>rech||!c[0].startsWith('Rechazo'));
